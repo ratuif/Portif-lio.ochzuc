@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ochzuc — Links & Literatura</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cormorant Garamond (literário), Inter (interface) e JetBrains Mono (dados técnicos) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#070707',
+            charcoal: '#121212',
+            graphite: '#1a1a1a',
+            ash: '#262626',
+            silver: '#a3a3a3',
+            ivory: '#f4f4f4',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       ESTILOS LINKTREE DARK & LIVRO 3D INTERATIVO ("NIGHTMARE")
+       ===================================================================== */
+    :root {
+      --bg-primary: #070707;
+      --bg-card: #121212;
+      --border-subtle: #262626;
+      --text-primary: #f4f4f4;
+      --text-muted: #9a9a9a;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.06) 0%, transparent 45%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    /* Botões estilo Linktree Dark */
+    .linktree-btn {
+      background: rgba(18, 18, 18, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid #262626;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.22s ease,
+                  background-color 0.22s ease,
+                  box-shadow 0.22s ease;
+    }
+
+    .linktree-btn:hover {
+      transform: translateY(-2px) scale(1.01);
+      border-color: rgba(244, 244, 244, 0.55);
+      background: rgba(26, 26, 26, 0.95);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .linktree-btn:active {
+      transform: scale(0.99);
+    }
+
+    /* Cena em Perspectiva 3D para o Livro */
+    .book-stage {
+      perspective: 2200px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem 0;
+    }
+
+    /* Container principal do livro */
+    .book-3d {
+      position: relative;
+      width: 290px;
+      height: 430px;
+      transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    @media (min-width: 640px) {
+      .book-3d {
+        width: 340px;
+        height: 485px;
+      }
+      /* Quando aberto em telas maiores, desloca levemente para centralizar a abertura dupla */
+      .book-3d.is-open {
+        transform: translateX(165px);
+      }
+    }
+
+    @media (max-width: 639px) {
+      .book-3d.is-open {
+        transform: translateX(0);
+      }
+    }
+
+    /* Capa Frontal do Livro (Gira em 3D ao abrir) */
+    .book-cover {
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 0.95s cubic-bezier(0.25, 1, 0.3, 1), box-shadow 0.6s ease;
+      z-index: 40;
+      border-radius: 3px 12px 12px 3px;
+    }
+
+    .book-3d:not(.is-open):hover .book-cover {
+      transform: rotateY(-14deg);
+      box-shadow: 18px 22px 45px rgba(0, 0, 0, 0.9), 0 0 30px rgba(244, 244, 244, 0.08);
+    }
+
+    .book-3d.is-open .book-cover {
+      transform: rotateY(-176deg);
+      cursor: default;
+      z-index: 20;
+    }
+
+    /* Frente da Capa */
+    .book-front {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      /* Imagem da capa do livro com gradiente escuro por cima para legibilidade */
+      background-image:
+        linear-gradient(to bottom, rgba(10, 10, 10, 0.45) 0%, rgba(10, 10, 10, 0.25) 45%, rgba(5, 5, 5, 0.85) 100%),
+        url('assets/capa-nightmare.jpg');
+      background-size: cover;
+      background-position: center;
+      background-color: #0a0a0a;
+      border: 1px solid #333333;
+      border-left: 5px solid #242424;
+      border-radius: 3px 12px 12px 3px;
+      box-shadow:
+        inset 3px 0 10px rgba(255, 255, 255, 0.06),
+        inset -2px 0 8px rgba(0, 0, 0, 0.9),
+        12px 18px 36px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2rem 1.75rem;
+    }
+
+    .book-front::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 10px;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 2px 0 0 rgba(0, 0, 0, 0.8);
+    }
+
+    /* Verso da Capa (Página Esquerda quando o livro abre) */
+    .book-inside-left {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      transform: rotateY(180deg);
+      /* Imagem de fundo da página esquerda (verso da capa) com overlay claro mais transparente */
+      background-image:
+        linear-gradient(to left, rgba(233, 231, 226, 0.58) 0%, rgba(245, 244, 240, 0.48) 12%, rgba(249, 248, 246, 0.55) 100%),
+        url('assets/pagina-esquerda.jpg');
+      background-size: cover;
+      background-position: center;
+      background-color: #f5f4f0;
+      color: #050505;
+      font-weight: 600;
+      text-shadow: 0 1px 3px rgba(255, 255, 255, 0.95);
+      border: 1px solid #cfcdc7;
+      border-radius: 12px 3px 3px 12px;
+      box-shadow: inset -12px 0 24px rgba(0, 0, 0, 0.12);
+      padding: 1.75rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    /* Destaque com background translúcido para os textos internos das páginas */
+    .book-inside-left > div:first-child,
+    .leaf-back-chapter-info > div:first-child {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 10px;
+      padding: 0.9rem;
+    }
+
+    /* Folha Intermediária que vira para revelar o Capítulo Gratuito */
+    .book-leaf-links {
+      position: absolute;
+      inset: 2px 2px 2px 0;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 0.9s cubic-bezier(0.25, 1, 0.3, 1);
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .book-3d.is-open .book-leaf-links {
+      pointer-events: auto;
+    }
+
+    .book-3d.is-open.chapter-turned .book-leaf-links {
+      transform: rotateY(-174deg);
+      z-index: 25;
+    }
+
+    .leaf-front-links {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      /* Imagem de fundo da página de links oficiais com overlay claro mais transparente */
+      background-image:
+        linear-gradient(to right, rgba(229, 227, 222, 0.60) 0%, rgba(245, 244, 240, 0.50) 10%, rgba(250, 249, 247, 0.58) 100%),
+        url('assets/pagina-links.jpg');
+      background-size: cover;
+      background-position: center;
+      background-color: #f5f4f0;
+      color: #050505;
+      font-weight: 600;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+      border: 1px solid #cfcdc7;
+      border-radius: 2px 11px 11px 2px;
+      box-shadow: inset 14px 0 24px rgba(0, 0, 0, 0.12);
+      padding: 1.5rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .leaf-front-links p,
+    .leaf-front-links h4 {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(3px);
+      border-radius: 6px;
+      padding: 0.25rem 0.5rem;
+    }
+
+    .leaf-back-chapter-info {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      transform: rotateY(180deg);
+      /* Imagem de fundo da página esquerda do capítulo gratuito com overlay claro mais transparente */
+      background-image:
+        linear-gradient(to left, rgba(233, 231, 226, 0.58) 0%, rgba(245, 244, 240, 0.48) 12%, rgba(249, 248, 246, 0.55) 100%),
+        url('assets/pagina-capitulo-info.jpg');
+      background-size: cover;
+      background-position: center;
+      background-color: #f5f4f0;
+      color: #050505;
+      font-weight: 600;
+      text-shadow: 0 1px 3px rgba(255, 255, 255, 0.95);
+      border: 1px solid #cfcdc7;
+      border-radius: 11px 2px 2px 11px;
+      box-shadow: inset -12px 0 24px rgba(0, 0, 0, 0.12);
+      padding: 1.5rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .book-inside-right-chapter {
+      position: absolute;
+      inset: 2px 2px 2px 0;
+      z-index: 10;
+      /* Imagem de fundo da página do texto do capítulo gratuito com overlay claro mais transparente */
+      background-image:
+        linear-gradient(to right, rgba(229, 227, 222, 0.65) 0%, rgba(245, 244, 240, 0.58) 10%, rgba(250, 249, 247, 0.64) 100%),
+        url('assets/pagina-capitulo-texto.jpg');
+      background-size: cover;
+      background-position: center;
+      background-color: #f5f4f0;
+      color: #111111;
+      border: 1px solid #cfcdc7;
+      border-radius: 2px 11px 11px 2px;
+      box-shadow:
+        inset 14px 0 24px rgba(0, 0, 0, 0.14),
+        6px 6px 0 #d6d4ce,
+        8px 8px 0 #1f1f1f,
+        14px 18px 36px rgba(0, 0, 0, 0.8);
+      padding: 1.4rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chapter-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.75rem 0.7rem;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 8px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.58;
+      color: #080808;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+      text-align: justify;
+      hyphens: auto;
+    }
+
+    .chapter-scroll-area p {
+      margin-bottom: 0.85rem;
+      text-indent: 1.15em;
+    }
+
+    .chapter-scroll-area p.no-indent {
+      text-indent: 0;
+    }
+
+    @media (max-width: 639px) {
+      .book-3d.is-open .book-cover {
+        transform: rotateY(-180deg);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .book-3d.is-open.chapter-turned .book-leaf-links {
+        transform: rotateY(-180deg);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .leaf-front-links,
+      .book-inside-right-chapter {
+        border-radius: 10px;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.85);
+      }
+    }
+
+    .book-inside-left::-webkit-scrollbar,
+    .leaf-front-links::-webkit-scrollbar,
+    .leaf-back-chapter-info::-webkit-scrollbar,
+    .chapter-scroll-area::-webkit-scrollbar {
+      width: 4px;
+    }
+    .book-inside-left::-webkit-scrollbar-thumb,
+    .leaf-front-links::-webkit-scrollbar-thumb,
+    .leaf-back-chapter-info::-webkit-scrollbar-thumb,
+    .chapter-scroll-area::-webkit-scrollbar-thumb {
+      background: #b5b2a8;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-ivory selection:text-obsidian min-h-screen flex flex-col">
+
+  <!-- Container Central estilo Linktree -->
+  <main class="w-full max-w-xl mx-auto px-5 pt-12 pb-16 flex-1">
+
+    <!-- =====================================================================
+         1. PERFIL (ESTILO LINKTREE DARK)
+         ===================================================================== -->
+    <header class="text-center mb-8">
+      <!-- Avatar Monograma -->
+      <div class="relative w-24 h-24 mx-auto mb-4 rounded-full p-[2px] bg-gradient-to-tr from-ash via-ivory/40 to-ash shadow-2xl">
+        <div class="w-full h-full rounded-full bg-charcoal flex items-center justify-center border border-ash">
+          <span class="font-serif text-3xl font-semibold tracking-wider text-ivory">OZ</span>
+        </div>
+      </div>
+
+      <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-ivory">
+        @uzoc_1
+      </h1>
+      <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-silver mt-1.5">
+        Música • Literatura • Arte
+      </p>
+      <p class="text-sm text-silver/90 mt-3 max-w-md mx-auto leading-relaxed font-light">
+        Ouça minhas faixas, acompanhe o canal e explore a obra autoral <strong class="text-ivory font-medium">Nightmare</strong>.
+      </p>
+
+      <!-- Ícones Sociais Rápidos -->
+      <div class="flex items-center justify-center gap-3 mt-5">
+        <a href="https://youtube.com/@och_zuc?si=38AjFYxyQj4-Tf5Q" target="_blank" rel="noopener noreferrer"
+           aria-label="YouTube"
+           class="w-10 h-10 rounded-full bg-charcoal border border-ash hover:border-ivory text-ivory flex items-center justify-center transition-all hover:scale-110">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+          </svg>
+        </a>
+        <a href="https://open.spotify.com/ochzuc" target="_blank" rel="noopener noreferrer"
+           aria-label="Spotify"
+           class="w-10 h-10 rounded-full bg-charcoal border border-ash hover:border-ivory text-ivory flex items-center justify-center transition-all hover:scale-110">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424a.622.622 0 01-.857.207c-2.348-1.435-5.304-1.76-8.785-.964a.623.623 0 01-.277-1.215c3.809-.87 7.076-.496 9.713 1.115a.623.623 0 01.206.857zm1.224-2.723a.78.78 0 01-1.072.257c-2.687-1.652-6.785-2.131-9.965-1.166a.78.78 0 01-.973-.519.781.781 0 01.52-.972c3.632-1.102 8.147-.568 11.234 1.328a.78.78 0 01.256 1.072zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71a.937.937 0 11-.543-1.794c3.532-1.072 9.404-.865 13.115 1.338a.937.937 0 01-.954 1.612z"/>
+          </svg>
+        </a>
+        <a href="https://instagram.com/uzoc_1" target="_blank" rel="noopener noreferrer"
+           aria-label="Instagram"
+           class="w-10 h-10 rounded-full bg-charcoal border border-ash hover:border-ivory text-ivory flex items-center justify-center transition-all hover:scale-110">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <circle cx="12" cy="12" r="4"></circle>
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </a>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         2. LISTA DE LINKS PRINCIPAIS (YOUTUBE E SPOTIFY PRIMEIRO)
+         ===================================================================== -->
+    <section id="links" class="space-y-3.5 mb-12" aria-label="Links principais">
+
+      <!-- 1º LINK: YOUTUBE -->
+      <a href="https://youtube.com/@och_zuc?si=38AjFYxyQj4-Tf5Q" target="_blank" rel="noopener noreferrer"
+         class="linktree-btn w-full rounded-2xl p-4 flex items-center justify-between gap-4 group">
+        <div class="w-11 h-11 rounded-xl bg-obsidian border border-ash flex items-center justify-center text-ivory group-hover:bg-ivory group-hover:text-obsidian transition-colors shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+          </svg>
+        </div>
+        <div class="flex-1 text-left">
+          <div class="text-sm sm:text-base font-medium text-ivory">YouTube</div>
+          <div class="text-xs text-silver">Canal oficial • Vídeos e produções audiovisuais</div>
+        </div>
+        <span class="font-mono text-sm text-silver group-hover:text-ivory group-hover:translate-x-0.5 transition-all pr-1">↗</span>
+      </a>
+
+      <!-- 2º LINK: SPOTIFY -->
+      <a href="https://open.spotify.com/ochzuc" target="_blank" rel="noopener noreferrer"
+         class="linktree-btn w-full rounded-2xl p-4 flex items-center justify-between gap-4 group">
+        <div class="w-11 h-11 rounded-xl bg-obsidian border border-ash flex items-center justify-center text-ivory group-hover:bg-ivory group-hover:text-obsidian transition-colors shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424a.622.622 0 01-.857.207c-2.348-1.435-5.304-1.76-8.785-.964a.623.623 0 01-.277-1.215c3.809-.87 7.076-.496 9.713 1.115a.623.623 0 01.206.857zm1.224-2.723a.78.78 0 01-1.072.257c-2.687-1.652-6.785-2.131-9.965-1.166a.78.78 0 01-.973-.519.781.781 0 01.52-.972c3.632-1.102 8.147-.568 11.234 1.328a.78.78 0 01.256 1.072zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71a.937.937 0 11-.543-1.794c3.532-1.072 9.404-.865 13.115 1.338a.937.937 0 01-.954 1.612z"/>
+          </svg>
+        </div>
+        <div class="flex-1 text-left">
+          <div class="text-sm sm:text-base font-medium text-ivory">Spotify</div>
+          <div class="text-xs text-silver">Ouça os lançamentos, singles e faixas autorais</div>
+        </div>
+        <span class="font-mono text-sm text-silver group-hover:text-ivory group-hover:translate-x-0.5 transition-all pr-1">↗</span>
+      </a>
+
+      <!-- 3º LINK: LIVRO E-BOOK (GOOGLE PLAY) -->
+      <a href="https://play.google.com/store/books/details/Ochzuc_Nightmare?id=Vb43EgAAQBAJ" target="_blank" rel="noopener noreferrer"
+         class="linktree-btn w-full rounded-2xl p-4 flex items-center justify-between gap-4 group">
+        <div class="w-11 h-11 rounded-xl bg-obsidian border border-ash flex items-center justify-center text-ivory group-hover:bg-ivory group-hover:text-obsidian transition-colors shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </div>
+        <div class="flex-1 text-left">
+          <div class="text-sm sm:text-base font-medium text-ivory">Nightmare — E-book</div>
+          <div class="text-xs text-silver">Google Play Livros</div>
+        </div>
+        <span class="font-mono text-sm text-silver group-hover:text-ivory group-hover:translate-x-0.5 transition-all pr-1">↗</span>
+      </a>
+
+      <!-- 4º LINK: LIVRO FÍSICO (UICLAP) -->
+      <a href="https://loja.uiclap.com/titulo/ua231652" target="_blank" rel="noopener noreferrer"
+         class="linktree-btn w-full rounded-2xl p-4 flex items-center justify-between gap-4 group">
+        <div class="w-11 h-11 rounded-xl bg-obsidian border border-ash flex items-center justify-center text-ivory group-hover:bg-ivory group-hover:text-obsidian transition-colors shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+          </svg>
+        </div>
+        <div class="flex-1 text-left">
+          <div class="text-sm sm:text-base font-medium text-ivory">Nightmare — Livro Físico</div>
+          <div class="text-xs text-silver">Edição impressa oficial • UICLAP</div>
+        </div>
+        <span class="font-mono text-sm text-silver group-hover:text-ivory group-hover:translate-x-0.5 transition-all pr-1">↗</span>
+      </a>
+
+      <!-- 5º LINK: INSTAGRAM -->
+      <a href="https://instagram.com/uzoc_1" target="_blank" rel="noopener noreferrer"
+         class="linktree-btn w-full rounded-2xl p-4 flex items-center justify-between gap-4 group">
+        <div class="w-11 h-11 rounded-xl bg-obsidian border border-ash flex items-center justify-center text-ivory group-hover:bg-ivory group-hover:text-obsidian transition-colors shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <circle cx="12" cy="12" r="4"></circle>
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </div>
+        <div class="flex-1 text-left">
+          <div class="text-sm sm:text-base font-medium text-ivory">Instagram</div>
+          <div class="text-xs text-silver">@uzoc_1 • Acompanhe novidades e registros</div>
+        </div>
+        <span class="font-mono text-sm text-silver group-hover:text-ivory group-hover:translate-x-0.5 transition-all pr-1">↗</span>
+      </a>
+
+    </section>
+
+    <!-- =====================================================================
+         3. DESTAQUE INTERATIVO — LIVRO 3D ("NIGHTMARE")
+         ===================================================================== -->
+    <section id="livro" class="pt-8 border-t border-ash/80">
+      <div class="text-center mb-4">
+        <span class="font-mono text-[10px] uppercase tracking-[0.28em] text-silver">
+          Destaque Literário
+        </span>
+        <h2 class="font-serif text-3xl sm:text-4xl text-ivory mt-1">
+          Nightmare
+        </h2>
+        <p id="book-instruction" class="text-xs text-silver mt-2 max-w-sm mx-auto">
+          Clique no livro abaixo para abrir as páginas ou ler o capítulo gratuito.
+        </p>
+      </div>
+
+      <!-- Palco 3D do Livro -->
+      <div class="book-stage">
+        <div id="interactive-book" class="book-3d" role="button" tabindex="0" aria-label="Abrir ou fechar o livro Nightmare">
+
+          <!-- 1. CAPA DO LIVRO -->
+          <div class="book-cover">
+            <div class="book-front">
+              <div class="flex items-center justify-between text-[10px] font-mono tracking-[0.25em] text-silver/80 uppercase">
+                <span>Edição Autoral</span>
+              </div>
+
+              <div class="flex items-center justify-between pt-3 border-t border-white/10 text-[11px] font-mono text-silver mt-auto">
+                <span>Clique para abrir</span>
+                <span class="inline-flex items-center gap-1 text-ivory">
+                  <span>Ler</span>
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 12h14M13 5l7 7-7 7" />
+                  </svg>
+                </span>
+              </div>
+            </div>
+
+            <!-- Verso da Capa -->
+            <div class="book-inside-left" onclick="event.stopPropagation()">
+              <div>
+                <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-neutral-500 border-b border-neutral-300 pb-2 mb-4">
+                  <span>Nightmare</span>
+                  <span>Obra Autoral</span>
+                </div>
+
+                <p class="font-serif italic text-lg text-neutral-800 leading-snug mb-4">
+                  “Entre o vigiar da razão e o abismo do sonho, cada página registra o que permanece quando o ruído cessa.”
+                </p>
+
+                <p id="book-synopsis-display" class="text-xs text-neutral-700 leading-relaxed mb-4">
+                  Obra literária independente. Explora reflexões filosóficas, introspecção e a fronteira entre lucidez e sombra.
+                </p>
+              </div>
+
+              <div class="pt-3 border-t border-neutral-300 flex items-center justify-between">
+                <button type="button" onclick="turnChapterPage(true)"
+                        class="text-[11px] font-mono font-semibold text-neutral-900 hover:underline cursor-pointer">
+                  Capítulo Grátis →
+                </button>
+                <button type="button" onclick="toggleBook(false)"
+                        class="text-[11px] font-mono underline text-neutral-600 hover:text-black cursor-pointer">
+                  Fechar ✕
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. FOLHA INTERMEDIÁRIA -->
+          <div class="book-leaf-links" onclick="event.stopPropagation()">
+            <div class="leaf-front-links">
+              <div>
+                <div class="flex items-center justify-between border-b border-neutral-300 pb-2 mb-3">
+                  <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-600">
+                    Links Oficiais
+                  </span>
+                  <button type="button" onclick="toggleBook(false)"
+                          class="text-[11px] font-mono px-2 py-0.5 rounded bg-neutral-200 hover:bg-neutral-300 text-neutral-800 transition-colors cursor-pointer"
+                          title="Fechar livro">
+                    Fechar ✕
+                  </button>
+                </div>
+
+                <h4 class="font-serif text-xl font-bold text-neutral-900 mb-1">
+                  Onde ler / adquirir
+                </h4>
+                <p class="text-[11px] text-neutral-600 mb-3.5">
+                  Escolha uma loja abaixo ou vire a página para ler o capítulo gratuito:
+                </p>
+
+                <div class="space-y-2">
+                  <a href="https://play.google.com/store/books/details/Ochzuc_Nightmare?id=Vb43EgAAQBAJ" target="_blank" rel="noopener noreferrer"
+                     class="group block p-2.5 rounded-lg bg-white border border-neutral-300 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all">
+                    <div class="flex items-center justify-between gap-2">
+                      <div>
+                        <div class="text-xs font-semibold leading-tight">Ler / Comprar Livro</div>
+                        <div class="text-[10px] opacity-70 font-mono mt-0.5">Google Play Livros (E-book)</div>
+                      </div>
+                      <span class="font-mono text-xs group-hover:translate-x-0.5 transition-transform">↗</span>
+                    </div>
+                  </a>
+
+                  <a href="https://loja.uiclap.com/titulo/ua231652" target="_blank" rel="noopener noreferrer"
+                     class="group block p-2.5 rounded-lg bg-white border border-neutral-300 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all">
+                    <div class="flex items-center justify-between gap-2">
+                      <div>
+                        <div class="text-xs font-semibold leading-tight">LIVRO FÍSICO / UICLAP</div>
+                        <div class="text-[10px] opacity-70 font-mono mt-0.5">Edição impressa oficial</div>
+                      </div>
+                      <span class="font-mono text-xs group-hover:translate-x-0.5 transition-transform">↗</span>
+                    </div>
+                  </a>
+
+                  <button type="button" onclick="turnChapterPage(true)"
+                          class="w-full text-left group block p-2.5 rounded-lg bg-neutral-900 text-white border border-neutral-900 hover:bg-neutral-800 transition-all cursor-pointer">
+                    <div class="flex items-center justify-between gap-2">
+                      <div>
+                        <div class="text-xs font-semibold leading-tight flex items-center gap-1.5">
+                          <span>Ler Capítulo Gratuito</span>
+                          <span class="text-[9px] font-mono uppercase px-1.5 py-0.2 bg-white/15 rounded">Grátis</span>
+                        </div>
+                        <div class="text-[10px] text-neutral-300 font-mono mt-0.5">Crônicas do Ensino Médio • Virar página</div>
+                      </div>
+                      <span class="font-mono text-xs group-hover:translate-x-0.5 transition-transform">→</span>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <div class="pt-2.5 border-t border-neutral-300 flex items-center justify-between text-[10px] font-mono text-neutral-500">
+                <span>Pág. 01</span>
+                <button type="button" onclick="turnChapterPage(true)" class="underline hover:text-black cursor-pointer">
+                  Virar página →
+                </button>
+              </div>
+            </div>
+
+            <div class="leaf-back-chapter-info">
+              <div>
+                <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-neutral-500 border-b border-neutral-300 pb-2 mb-4">
+                  <span>Amostra Gratuita</span>
+                </div>
+
+                <span class="inline-block font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-neutral-200 text-neutral-800 mb-3">
+                  Capítulo Disponível
+                </span>
+
+                <h4 class="font-serif text-2xl font-bold text-neutral-900 leading-tight mb-3">
+                  Crônicas do Ensino Médio
+                </h4>
+
+                <p class="font-serif italic text-base text-neutral-700 leading-relaxed mb-4">
+                  “Por mais complexo que fosse um código, a realidade sempre encontrava uma maneira de exigir a decodificação de suas verdades mais simples.”
+                </p>
+
+                <div class="p-3 rounded-lg bg-neutral-200/70 border border-neutral-300 text-[11px] text-neutral-700 space-y-1">
+                  <div class="font-mono text-[10px] uppercase text-neutral-500">Nota de Leitura</div>
+                  <p class="leading-snug">Role o texto na página à direita para ler o capítulo completo gratuitamente.</p>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-neutral-300 flex items-center justify-between">
+                <button type="button" onclick="turnChapterPage(false)"
+                        class="text-[11px] font-mono font-semibold text-neutral-800 hover:underline cursor-pointer">
+                  ← Voltar aos links
+                </button>
+                <button type="button" onclick="toggleBook(false)"
+                        class="text-[11px] font-mono underline text-neutral-600 hover:text-black cursor-pointer">
+                  Fechar livro
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. PÁGINA DIREITA BASE — CAPÍTULO GRATUITO -->
+          <div class="book-inside-right-chapter" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b border-neutral-300 pb-2 mb-2.5 shrink-0">
+              <button type="button" onclick="turnChapterPage(false)"
+                      class="text-[11px] font-mono text-neutral-700 hover:text-black underline cursor-pointer">
+                ← Links
+              </button>
+              <span class="font-mono text-[9px] uppercase tracking-[0.18em] text-neutral-500">
+                Capítulo Gratuito
+              </span>
+              <button type="button" onclick="toggleBook(false)"
+                      class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-neutral-200 hover:bg-neutral-300 text-neutral-800 cursor-pointer">
+                ✕
+              </button>
+            </div>
+
+            <div class="chapter-scroll-area" id="chapter-text-container">
+              <h3 class="font-serif text-lg sm:text-xl font-bold uppercase tracking-wider text-neutral-900 text-center mt-1 mb-3 border-b border-neutral-300 pb-2">
+                CRÔNICAS DO ENSINO MÉDIO
+              </h3>
+
+              <p class="no-indent">
+                O sinal da terceira aula sempre ecoava pelos corredores do Colégio Estadual Albert Einstein com um timbre um tanto metálico, quase melancólico. Dominic costumava usar aqueles minutos de transição para organizar seus cadernos milimetricamente. Ele não era exatamente o garoto popular da escola; na verdade, passava a maior parte do tempo absorto em equações físicas, cálculos de probabilidade e nos recantos da própria mente, onde as leis da lógica pareciam ser as únicas regras incontestáveis.
+              </p>
+
+              <p>
+                Sua colega de classe, Beatriz, sentava-se na terceira fileira, logo à frente. Beatriz tinha uma presença silenciosa e observadora, com um cabelo castanho cacheado que caía sobre os ombros e um hábito peculiar de desenhar engrenagens e enguias mecânicas nas margens do caderno de matemática. Durante meses, a relação deles resumia-se a empréstimos recíprocos de canetas e breves acenos de cabeça quando o professor de física escrevia fórmulas complexas na lousa.
+              </p>
+
+              <p>
+                Foi no final de outubro que a dinâmica mudou sutilmente. Ou, pelo menos, foi quando Dominic começou a notar a presença constante de Clara.
+              </p>
+
+              <p>
+                Clara era a irmã gêmea de Beatriz. Segundo o que Dominic recordava de conversas fragmentadas no pátio, Clara estudava em outra instituição de ensino, mas costumava esperar Beatriz no portão dos fundos da escola todas as terças e quintas-feiras. Clara era o exato oposto da irmã: usava jaquetas de couro sintético, tinha uma risada expansiva e falava com uma franqueza desarmante sobre literatura marginal e filosofia.
+              </p>
+
+              <p>
+                Na primeira vez em que conversaram de perto, sob a sombra dos ipês do pátio, Dominic sentiu um frio incomum no estômago. Clara inclinou-se sobre o banco de madeira e comentou sobre um livro de astronomia que ele carregava debaixo do braço. A partir daquele dia, as terças e quintas tornaram-se o eixo em torno do qual girava toda a rotina de Dominic.
+              </p>
+
+              <p>
+                Como a convivência física era limitada aos breves minutos após o sinal de saída, Dominic, com sua mente voltada à engenharia e à criptografia, decidiu que precisava de um canal de comunicação mais seguro e privado. Nasceu assim o “Projeto Cifra-Gêmea”. Utilizando uma matriz numérica baseada na tabela periódica combinada com deslocamentos de Cifras de César, ele desenvolveu um alfabeto próprio. Cada bilhete trocado com Clara exigia uma chave matemática que mudava a cada semana.
+              </p>
+
+              <p>
+                — Se alguém interceptar isso, no máximo vai achar que estamos decorando a tabela de transição dos metais — disse ele, sorrindo de canto, ao entregar o primeiro bilhete dobrado em formato de dodecaedro dentro de um livro de química.
+              </p>
+
+              <p>
+                Clara aceitou o desafio com entusiasmo. As semanas seguintes viram uma proliferação de pequenos bilhetes coloridos escondidos em locais estratégicos: entre as páginas do dicionário da biblioteca, dentro do compartimento de giz da sala de aula, colados na parte inferior da pia do bebedouro. Nesses papéis, eles discutiam desde teorias quânticas até reflexões cotidianas sobre o tédio do ensino médio, medos sobre o futuro e promessas sussurradas sobre o que fariam quando terminassem os estudos.
+              </p>
+
+              <p>
+                O romance adolescente ganhou contornos de uma saga épica particular. Nos finais de semana, Dominic convencia os pais de que iria estudar na casa de colegas e, acompanhado por Clara, realizava pequenas viagens de ônibus até cidades vizinhas no interior, visitando estações de trem abandonadas, livrarias de sebos poeirentas e colinas de onde podiam observar o pôr do sol sobre o vale. Clara ria do vento batendo em seus cabelos enquanto Dominic tentava medir a velocidade das rajadas com um anemômetro portátil que ele mesmo havia soldado. Eram tardes longas, preenchidas por conversas intermináveis sobre o que significava crescer e como a física quântica sugeria que universos paralelos poderiam existir bem ali, lado a lado, sem nunca se tocarem.
+              </p>
+
+              <p>
+                No entanto, a realidade começou a apresentar pequenas fendas que a lógica de Dominic custava a aceitar.
+              </p>
+
+              <p>
+                Certa vez, durante um lanche na praça central, Dominic comprou dois sorvetes e os colocou sobre a mesa de ferro. Ao virar-se para pegar os guardanapos, notou que a garçonete olhou para a mesa com uma expressão confusa, servindo apenas a ele, embora Clara estivesse sentada bem ao seu lado, gesticulando animadamente sobre uma estrela cadente que havia lido no jornal do dia anterior. Em outra ocasião, ao tentar apresentar Clara aos seus próprios pais durante um jantar de aniversário, sua mãe sorriu com uma ponta de melancolia e perguntou por que ele continuava arrumando a mesa para duas pessoas e falando sozinho no quarto com a porta trancada. Dominic atribuiu aquilo à falta de atenção habitual dos adultos, absorvidos demais pelos próprios boletos e preocupações profissionais.
+              </p>
+
+              <p>
+                O ponto de ruptura veio em uma manhã de novembro. O diretor da escola chamou Dominic à coordenação para comunicar uma mudança burocrática inadiável: por motivos financeiros e de transferência de emprego do pai, a família de Dominic mudaria de cidade na semana seguinte. O ano letivo dele terminaria por lá, mas o próximo ciclo acadêmico seria cursado a centenas de quilômetros de distância.
+              </p>
+
+              <p>
+                A notícia caiu como um curto-circuito em sua mente. Naquele mesmo dia, no banco de madeira sob os ipês, Dominic esperou por Clara. Quando ela chegou, com o passo leve de sempre, ele desabafou com a voz embargada, segurando o último bilhete criptografado — um código complexo que demorara três dias para estruturar.
+              </p>
+
+              <p>
+                Clara ouviu em silêncio. Seus olhos brilhavam com lágrimas contidas, mas havia uma serenidade quase irreal em sua postura.
+              </p>
+
+              <p>
+                — As linhas retas às vezes precisam divergir para formar novas curvas, Dominic — disse ela, tocando de leve o dorso da mão dele. — O código funcionou enquanto fomos o mesmo sistema. Mas sistemas abertos precisam encontrar novas variáveis.
+              </p>
+
+              <p>
+                A despedida foi dolorosa, carregada do peso dramático que apenas a juventude consegue conferir aos términos. Na manhã da mudança, enquanto o caminhão de mudança manobrava na rua estreita, Dominic olhou pela janela traseira do carro dos pais, esperando ver uma última vez a jaqueta de couro de Clara no portão da escola. Não havia ninguém.
+              </p>
+
+              <p>
+                Meses depois, já instalado na nova cidade, em um quarto cinzento e desconhecido, Dominic abriu o caderno onde guardava os bilhetes criptografados para decifrar a última mensagem que Clara havia deixado em suas mãos trêmulas no dia do adeus.
+              </p>
+
+              <p>
+                Com a ponta do lápis, ele aplicou a matriz numérica. Linha por linha, os números começaram a se transformar em letras, formando palavras coesas. Mas, à medida que a frase se completava, o sentido parecia escapar da lógica que ele tentava impor.
+              </p>
+
+              <p>
+                A mensagem não mencionava planos de se reverem, nem falava sobre o futuro distante em outra cidade. A cifra revelava, com uma clareza cortante e dolorosa, algo que a mente de Dominic havia se recusado a processar durante todo aquele ano letivo.
+              </p>
+
+              <p class="font-semibold text-neutral-900">
+                Não havia nenhuma irmã gêmea.
+              </p>
+
+              <p>
+                Beatriz era filha única. Os professores com quem conversara sobre Clara apenas balançavam a cabeça em silêncio quando ele mencionava a garota da jaqueta de couro; para eles, Dominic passava os recreios sentado sozinho na arquibancada ou caminhando pelos corredores murmurando respostas para perguntas que ninguém havia feito. As viagens de ônibus, os sorvetes divididos na praça, os debates sobre física quântica sob o sol do outono — tudo havia sido construído pelo tecido intrincado de sua própria solidão, um mecanismo de defesa erguido por uma mente brilhante e isolada que precisava desesperadamente de um reflexo para suportar o peso do mundo ao seu redor.
+              </p>
+
+              <p>
+                Dominic permaneceu sentado à escrivaninha, encarando o papel por um longo tempo, enquanto o som da chuva batia contra a vidraça da nova janela, lembrando-o de que, por mais complexo que fosse um código, a realidade sempre encontrava uma maneira de exigir a decodificação de suas verdades mais simples.
+              </p>
+
+              <p class="text-xs italic text-neutral-600 border-t border-neutral-300 pt-2.5 mt-3 no-indent">
+                Nota: A matriz de criptografia desenvolvida por Dominic baseava-se na associação dos números atômicos e da estrutura de períodos e famílias da Tabela Periódica a um sistema de deslocamento alfanumérico (uma variação da Cifra de César com chave variável).
+              </p>
+            </div>
+
+            <div class="pt-2 border-t border-neutral-300 mt-2 flex items-center justify-between text-[10px] font-mono text-neutral-500 shrink-0">
+              <span>Fim da amostra gratuita</span>
+              <a href="https://play.google.com/store/books/details/Ochzuc_Nightmare?id=Vb43EgAAQBAJ" target="_blank" rel="noopener noreferrer"
+                 class="font-semibold text-neutral-900 underline hover:text-black">
+                Continuar lendo ↗
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Botões Auxiliares abaixo do livro -->
+      <div class="flex flex-wrap items-center justify-center gap-3 mt-3">
+        <button id="book-toggle-btn" type="button" onclick="toggleBook()"
+                class="inline-flex items-center gap-2 text-xs font-mono text-silver hover:text-ivory border border-ash hover:border-ivory/50 bg-charcoal px-4 py-2 rounded-full transition-all cursor-pointer">
+          <span id="book-toggle-label">Abrir Livro</span>
+        </button>
+
+        <button id="chapter-turn-btn" type="button" onclick="openAndTurnToChapter()"
+                class="inline-flex items-center gap-2 text-xs font-mono text-ivory bg-charcoal hover:bg-graphite border border-ash hover:border-ivory/60 px-4 py-2 rounded-full transition-all cursor-pointer">
+          <span id="chapter-turn-label">Ler Capítulo Grátis</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rodapé Discreto -->
+  <footer class="py-8 text-center text-[11px] font-mono text-silver/60">
+    @uzoc_1 • Música, Literatura & Arte
+  </footer>
+
+  <!-- Script de Interação do Livro 3D -->
+  <script>
+    const bookEl = document.getElementById("interactive-book");
+    const bookToggleLabel = document.getElementById("book-toggle-label");
+    const chapterTurnLabel = document.getElementById("chapter-turn-label");
+    const bookInstruction = document.getElementById("book-instruction");
+
+    function updateBookUI() {
+      const isOpen = bookEl.classList.contains("is-open");
+      const isChapterTurned = bookEl.classList.contains("chapter-turned");
+
+      if (!isOpen) {
+        bookToggleLabel.textContent = "Abrir Livro";
+        chapterTurnLabel.textContent = "Ler Capítulo Grátis";
+        bookInstruction.textContent = "Clique no livro abaixo para abrir as páginas ou ler o capítulo gratuito.";
+      } else if (isOpen && !isChapterTurned) {
+        bookToggleLabel.textContent = "Fechar Livro";
+        chapterTurnLabel.textContent = "Virar Página (Capítulo Grátis →)";
+        bookInstruction.textContent = "Livro aberto — clique em 'Ler Capítulo Gratuito' na página à direita para virar a folha.";
+      } else {
+        bookToggleLabel.textContent = "Fechar Livro";
+        chapterTurnLabel.textContent = "← Voltar aos Links";
+        bookInstruction.textContent = "Lendo amostra gratuita: 'Crônicas do Ensino Médio' — role a página à direita para ler.";
+      }
+    }
+
+    function toggleBook(forceState) {
+      const isCurrentlyOpen = bookEl.classList.contains("is-open");
+      const shouldOpen = typeof forceState === "boolean" ? forceState : !isCurrentlyOpen;
+
+      if (shouldOpen) {
+        bookEl.classList.add("is-open");
+      } else {
+        bookEl.classList.remove("is-open");
+        bookEl.classList.remove("chapter-turned");
+      }
+      updateBookUI();
+    }
+
+    function turnChapterPage(forceTurn) {
+      if (!bookEl.classList.contains("is-open")) {
+        bookEl.classList.add("is-open");
+      }
+      const isTurned = bookEl.classList.contains("chapter-turned");
+      const shouldTurn = typeof forceTurn === "boolean" ? forceTurn : !isTurned;
+
+      if (shouldTurn) {
+        bookEl.classList.add("chapter-turned");
+      } else {
+        bookEl.classList.remove("chapter-turned");
+      }
+      updateBookUI();
+    }
+
+    function openAndTurnToChapter() {
+      const isOpen = bookEl.classList.contains("is-open");
+      const isTurned = bookEl.classList.contains("chapter-turned");
+
+      if (!isOpen) {
+        bookEl.classList.add("is-open");
+        setTimeout(() => {
+          bookEl.classList.add("chapter-turned");
+          updateBookUI();
+        }, 320);
+      } else if (!isTurned) {
+        turnChapterPage(true);
+      } else {
+        turnChapterPage(false);
+      }
+      updateBookUI();
+    }
+
+    bookEl.addEventListener("click", () => {
+      if (!bookEl.classList.contains("is-open")) {
+        toggleBook(true);
+      }
+    });
+
+    bookEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleBook();
+      }
+    });
+  </script>
+</body>
+</html>
